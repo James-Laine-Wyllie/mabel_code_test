@@ -41,6 +41,20 @@ CSV file
 
 CSV reader - read into Account objects, hold in memory
 
+Why are there DTO and a Domain Model
+
+ - Seperation of concerns, 
+ - For this where it's very simple, it's massive overkill
+ - In reality - the model to read in is decoupled from what is being manipulated
+   - CSV can change with less impact
+   
+
+Why do the DTO just use strings and not say BigDecimal 
+  - Seperation of Concerns 
+  - CSV reader isn't responsible for converting types and any issues that could arise
+
+Isolate the input from the processing
+
 ### Processing
 
 Output
