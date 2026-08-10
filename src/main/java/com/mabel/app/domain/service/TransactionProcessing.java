@@ -1,12 +1,10 @@
 package com.mabel.app.domain.service;
 
-import com.mabel.app.adapter.out.csv.CsvReader;
 import com.mabel.app.domain.models.AccountModel;
 import com.mabel.app.domain.models.TransactionModel;
 
 import com.mabel.app.domain.port.out.AccountAndTransactionsLoader;
 
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
@@ -14,43 +12,21 @@ import java.util.Map;
 
 public class TransactionProcessing {
 
-    // Read in DATA - DONE
-    // TRANSFORM to mutable forms - DONE
-    // TRANSFORM - APPLY Balance changes
-    // OUTPUT
-
     private final AccountAndTransactionsLoader accountAndTransactionsLoader;
 
     public TransactionProcessing(AccountAndTransactionsLoader accountAndTransactionsLoader) {
         this.accountAndTransactionsLoader = accountAndTransactionsLoader;
     }
 
-    public void process() {
+    public Map<String, AccountModel> process() {
 
+        Map<String, AccountModel> accounts = accountAndTransactionsLoader.loadAllAccounts();
+        List<TransactionModel> transactions = accountAndTransactionsLoader.loadAllTransactions();
 
-        Map<String, AccountModel> accountModels = accountAndTransactionsLoader.loadAllAccounts();
-        List<TransactionModel> transactionModels = accountAndTransactionsLoader.loadAllTransactions();
-
-        System.out.println("----------");
-        System.out.println(transactionModels.getFirst().getClass());
-        System.out.println("----------");
-        System.out.println(accountModels.get("1111234522226789").getClass());
-
-        System.out.println("----------");
-        System.out.println("APPLYING TRANSACTIONS");
-
-        applyTransactions(accountModels, transactionModels);
-
-        System.out.println("POST TRANSACTIONS");
-
-        System.out.println(accountModels);
-
-        for (Map.Entry<String, AccountModel> entry : accountModels.entrySet()) {
-            System.out.println(entry.getKey() + " = " + entry.getValue().getBalance());
-        }
-
-
-        System.out.println("----------");
+        basicLogging(accounts, transactions);
+        applyTransactions(accounts, transactions); // TODO - mutating the orginal, better to return a new variable?
+        basicLogging(accounts, transactions);
+        return accounts;
     }
 
 
@@ -58,42 +34,42 @@ public class TransactionProcessing {
     //      - Mark the failed transactions
     //      - ordering: By timestamp in reality -> no timestamp data here, assumed it's already ordered
     //      - Set a non-void return, boolean, list of failures, or any other type
-    public void applyTransactions(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
-        // There is a list of accounts, This should be a map, for better retrieval, don't need to iterate over this
-        // Transactions, iterate over this in order
-        // For each transaction
-        //      - Retreive the source account
-        //      - Check if balance - amount would be negative
-        //          -if so, skip
-        //      - Deduct the amount from the source, add the amount to target
-        //      - next
+    private Map<String, AccountModel> applyTransactions(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
 
         for(TransactionModel transaction : transactions) {
-
             // look up the account in the accounts, using source
-
             AccountModel sourceAccount = accounts.get(transaction.getSourceAccountId());
             AccountModel targetAccount = accounts.get(transaction.getTargetAccountId());
 
-            // TODO - DONT LIKE THIS
-            if (sourceAccount == null || targetAccount == null) {
+            // Fail fast, only check same account if preceding checks pass
+            if (sourceAccount == null || targetAccount == null || (sourceAccount == targetAccount)) {
                 continue;
             }
 
+            // TODO - refactor post tests
             BigDecimal newBalance = sourceAccount.getBalance().subtract(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN);
-            // if - balance - amount > 0 we can continue - do a negative check and bail if so
-            //      Throw a custom exception
-
-            // TODO - THIS IS SILLY, DO IT BETTER
+            // Assume transfer is positive, and the numbers in the balance sheet are, not necessarily the case
+            //      - Add negative check, convert to absolute (or on data read in), or call out assumption in README
             if( newBalance.compareTo(BigDecimal.ZERO) < 0) {
                 continue;
             }
-
             // Deduct + Add : new amounts
             sourceAccount.setBalance(newBalance);
             targetAccount.setBalance(targetAccount.getBalance().add(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN)); // TODO - do we really need to set the scale?
         }
 
+        return accounts;
+    }
+
+    public void basicLogging(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
+        System.out.println("----------");
+        System.out.println("ACCOUNTS:");
+        for (Map.Entry<String, AccountModel> entry : accounts.entrySet()) {
+            System.out.println(entry.getKey() + " = " + entry.getValue().getBalance());
+        }
+        System.out.println("TRANSACTIONS:");
+        System.out.println(transactions.getFirst().getAmount());
+        System.out.println("----------");
     }
 
 }
