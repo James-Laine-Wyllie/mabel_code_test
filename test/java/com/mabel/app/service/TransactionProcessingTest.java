@@ -16,4 +16,9 @@ class TransactionProcessingTest {
     }
 
 
+    @Test
+    void shouldCalculateBalancesCorrectly() {
+
+    }
+
 }
