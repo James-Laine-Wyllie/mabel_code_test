@@ -11,7 +11,9 @@ class TransactionProcessingTest {
     TransactionProcessing subject = new TransactionProcessing();
 
     @Test
-    void shouldRead() throws IOException {
-        subject.readData();
+    void shouldProcess() throws IOException {
+        subject.process();
     }
+
+
 }

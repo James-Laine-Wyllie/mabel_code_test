@@ -22,7 +22,7 @@ public class TransactionProcessing {
     // TRANSFORM - APPLY Balance changes
     // OUTPUT
 
-    public void readData() throws IOException {
+    public void process() throws IOException {
 
         List<AccountDTO> accountDTOS = csvReader.parse(
                 getClass().getResourceAsStream("/mable_account_balances.csv"),
