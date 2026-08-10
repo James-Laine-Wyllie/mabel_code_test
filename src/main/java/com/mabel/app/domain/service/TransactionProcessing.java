@@ -24,7 +24,7 @@ public class TransactionProcessing {
         List<TransactionModel> transactions = accountAndTransactionsLoader.loadAllTransactions();
 
         basicLogging(accounts, transactions);
-        applyTransactions(accounts, transactions); // TODO - mutating the orginal, better to return a new variable?
+        applyTransactions(accounts, transactions); // TODO - mutating the original, better to return a new variable?
         basicLogging(accounts, transactions);
         return accounts;
     }
@@ -34,7 +34,7 @@ public class TransactionProcessing {
     //      - Mark the failed transactions
     //      - ordering: By timestamp in reality -> no timestamp data here, assumed it's already ordered
     //      - Set a non-void return, boolean, list of failures, or any other type
-    private Map<String, AccountModel> applyTransactions(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
+    private void applyTransactions(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
 
         for(TransactionModel transaction : transactions) {
             // look up the account in the accounts, using source
@@ -53,12 +53,11 @@ public class TransactionProcessing {
             if( newBalance.compareTo(BigDecimal.ZERO) < 0) {
                 continue;
             }
+
             // Deduct + Add : new amounts
             sourceAccount.setBalance(newBalance);
-            targetAccount.setBalance(targetAccount.getBalance().add(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN)); // TODO - do we really need to set the scale?
+            targetAccount.setBalance(targetAccount.getBalance().add(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN));
         }
-
-        return accounts;
     }
 
     public void basicLogging(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
