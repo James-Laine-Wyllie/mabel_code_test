@@ -1,4 +1,4 @@
-package com.mabel.app.input;
+package com.mabel.app.adapter.out.csv;
 
 import java.io.BufferedReader;
 import java.io.IOException;

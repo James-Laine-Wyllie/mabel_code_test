@@ -1,6 +1,6 @@
-package com.mabel.app.models.domain;
+package com.mabel.app.domain.models;
 
-import com.mabel.app.models.dto.AccountDTO;
+import com.mabel.app.adapter.out.csv.AccountDTO;
 
 import java.math.BigDecimal;
 

@@ -1,11 +1,10 @@
-package com.mabel.app.service;
+package com.mabel.app.domain.service;
 
-import com.mabel.app.input.CsvReader;
-import com.mabel.app.models.domain.AccountModel;
-import com.mabel.app.models.domain.TransactionModel;
-import com.mabel.app.models.dto.AccountDTO;
-import com.mabel.app.models.dto.TransactionDTO;
-import com.mabel.app.transformer.Transformer;
+import com.mabel.app.adapter.out.csv.CsvReader;
+import com.mabel.app.domain.models.AccountModel;
+import com.mabel.app.domain.models.TransactionModel;
+
+import com.mabel.app.domain.port.out.AccountAndTransactionsLoader;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -15,31 +14,22 @@ import java.util.Map;
 
 public class TransactionProcessing {
 
-    private final CsvReader csvReader = new CsvReader();
-    private final Transformer transformer = new Transformer();
     // Read in DATA - DONE
     // TRANSFORM to mutable forms - DONE
     // TRANSFORM - APPLY Balance changes
     // OUTPUT
 
-    public void process() throws IOException {
+    private final AccountAndTransactionsLoader accountAndTransactionsLoader;
 
-        List<AccountDTO> accountDTOS = csvReader.parse(
-                getClass().getResourceAsStream("/mable_account_balances.csv"),
-                fields -> new AccountDTO(fields[0], fields[1])
-        );
+    public TransactionProcessing(AccountAndTransactionsLoader accountAndTransactionsLoader) {
+        this.accountAndTransactionsLoader = accountAndTransactionsLoader;
+    }
 
-       List<TransactionDTO> transactionDTOS = csvReader.parse(
-               getClass().getResourceAsStream("/mable_transactions.csv"),
-               fields -> new TransactionDTO(fields[0], fields[1], fields[2])
-       );
-
-       System.out.println(accountDTOS);
-       System.out.println(transactionDTOS);
+    public void process() {
 
 
-       Map<String, AccountModel> accountModels = transformer.transformDtoToDomainModel(accountDTOS, AccountDTO::accountId, AccountModel::fromRecord);
-       List<TransactionModel> transactionModels = transformer.transformDtoToDomainModel(transactionDTOS, TransactionModel::fromRecord);
+        Map<String, AccountModel> accountModels = accountAndTransactionsLoader.loadAllAccounts();
+        List<TransactionModel> transactionModels = accountAndTransactionsLoader.loadAllTransactions();
 
         System.out.println("----------");
         System.out.println(transactionModels.getFirst().getClass());
@@ -62,6 +52,7 @@ public class TransactionProcessing {
 
         System.out.println("----------");
     }
+
 
     // Improvements,
     //      - Mark the failed transactions
