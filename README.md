@@ -9,27 +9,70 @@ A java based application for the Mable code submission.
 
 ## Overview
 
-A simple application to process transactions, calculating the balance of accounts as these have are applied.
+A simple application to read in account and transaction information, apply transactions to the accounts and then output the state of the accounts.
+This application is written in Java 25, below are instructions to run the application.
 
-This solution views the problem as three distinct areas,
+I've solved this as a simple data pipeline:
+- Input (Accounts, Transactions) -> Process (Apply transactions) -> Output (log to standard output)
 
-- input
-- processing
-- output 
+While creating this code submission I wanted to highlight principals such as:
+- Hexagonal architecture
+- Solid principals 
+- Use of the type system and generics 
 
-Where the data in a pipeline with procssesing applied to it
+Additionally while there are many CSV libraries to read and manipulate data I opted to write the parsing manually to display the above principals.
+More in the trade-off's section below.
+
+
+---
+# Getting Started
+
+This section assumes no knowledge of Java. This might be too verbose but given it's not a language used at Mable, have gone a bit overboard.
+## Prerequisites
+
+
+This project is written in Java 25, so you'll need a couple of tools installed before you can build or run it.
+
+> Java 25+, A JDK (Java development kit version 25 or later)
+> 
+>Maven : Built tool
+
+Verify both are installed by opening a terminal (Command Prompt/PowerShell on Windows, Terminal on macOS/Linux) and running:
+
+`$java -version`
+
+`$mvn -version``
+
+###  Compiling the Project
+
+From the project's root folder (the one containing pom.xml), run:
+
+
+`$mvn clean package`
+
+What this does:
+
+Clean removes any previously built files, so you're always building fresh
+Package compiles all the source code, runs the full test suite, and bundles everything into a single runnable file
+
+On success, you'll find the built file at:
+
+> target/MabelCodeTest.jar
+
+A .jar file (Java ARchive) is Java's equivalent of a packaged, distributable program, similar in spirit to a .exe, except it runs on any machine with a JDK installed, regardless of operating system.
+
+
+### Running the Application
+
+From the same project root folder, run:
+
+
+`$java -jar target/MabelCodeTest.jar`
+
+This executes the packaged program. It will read the bundled transaction and account data, process it, and print the results (or any errors encountered) to the terminal.
 
 --- 
-# Getting Started 
 
-
-## Pre-requisites
-
-
-
-## Running
-
---- 
 
 # Design 
 
@@ -88,8 +131,6 @@ If we want to run against a different set of test data, explained below:
 
 Solution if we needed to be able to pass in different CSV's:
   - Allow the passing in for CLI arguments that specify a path to both a balance and transactions file
-
-## Processing Description
 
 
 ## Callouts
@@ -161,9 +202,29 @@ Simplification - No ordering of the data - assume the order in CSV is order of t
 
 
 ## Improvements / Future Extensibility
-    Improvements,
-        - Mark the failed transactions
-        - Ordering: By timestamp in reality -> no timestamp data here, assumed it's already ordered
-        - Set a non-void return, boolean, list of failures, or any other type
+
+Processing returns failed transactions along with details of accounts
+
+    - Mark the failed transactions
+    - Store them in a Data stucture
+    - modify our return type to include erros, ie: <Success, Errors>
+    - Further error processing -> notifcations, alerting, to be reprossed at a later time
+        - ie a low bank balance, transaction could be retried on exponetial back off
+        - failed transaction, notify the user
 
 
+Transactions - adding timestamps to them
+
+The data could be uplifted to include timestamps
+
+Allows for ordering of transactions by time and a clear way to order them
+If not all transactions could be processed due to low balance, we know which should process first
+
+
+Validation layer
+ - AccountIds are all 16 digits
+ - Transactions have two 16 digit numbers, and are not the same, all amounts are positive
+ - When failing validation either :
+   - Don't read it in
+   - Read it into a seperate map, conating errors / error object - can further process these
+     - Fire events to an alerting system, etc

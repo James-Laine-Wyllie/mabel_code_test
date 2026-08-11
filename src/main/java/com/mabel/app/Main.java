@@ -17,21 +17,15 @@ public class Main {
         AccountAndTransactionsLoader loader = new CsvAccountTransactionLoader(
                 csvReader,
                 transformer,
-                "/resources/mable_transactions.csv",
-                "/resources/mable_account_balances.csv"
+                "/mable_transactions.csv",
+                "/mable_account_balances.csv"
         );
 
         TransactionProcessing processor = new TransactionProcessing(loader);
 
         Map<String, AccountModel> accountsPostProcessing = processor.process();
 
-        // TODO - put all the logging into a logger helper / function
-        System.out.println("----------");
-        System.out.println("ACCOUNTS:");
-        for (Map.Entry<String, AccountModel> entry : accountsPostProcessing.entrySet()) {
-            System.out.println(entry.getKey() + " = " + entry.getValue().getBalance());
-        }
-        System.out.println("----------");
+        // TODO - EXTENSION - Do something with the output - write to a csv, save to a Db, etc, etc
 
     }
 }

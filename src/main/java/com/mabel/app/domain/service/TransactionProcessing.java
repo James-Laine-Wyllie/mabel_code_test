@@ -24,7 +24,7 @@ public class TransactionProcessing {
         List<TransactionModel> transactions = accountAndTransactionsLoader.loadAllTransactions();
 
         basicLogging(accounts, transactions);
-        applyTransactions(accounts, transactions); // TODO - mutating the original, better to return a new variable?
+        applyTransactions(accounts, transactions);
         basicLogging(accounts, transactions);
         return accounts;
     }
@@ -35,18 +35,18 @@ public class TransactionProcessing {
             AccountModel sourceAccount = accounts.get(transaction.getSourceAccountId());
             AccountModel targetAccount = accounts.get(transaction.getTargetAccountId());
 
-            if (sourceAccount == null || targetAccount == null || (sourceAccount == targetAccount)) {
+            if (sourceAccount == null || targetAccount == null || (sourceAccount.getAccountID().equals(targetAccount.getAccountID()))) {
                 continue;
             }
 
-            BigDecimal newBalance = sourceAccount.getBalance().subtract(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN);
+            BigDecimal exactNewBalance = sourceAccount.getBalance().subtract(transaction.getAmount());
 
-            if( newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            if(exactNewBalance.compareTo(BigDecimal.ZERO) < 0) {
                 continue;
             }
 
-            sourceAccount.setBalance(newBalance);
-            targetAccount.setBalance(targetAccount.getBalance().add(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN));
+            sourceAccount.setBalance(exactNewBalance.setScale(2, RoundingMode.HALF_UP));
+            targetAccount.setBalance(targetAccount.getBalance().add(transaction.getAmount()).setScale(2, RoundingMode.HALF_UP));
         }
     }
 
