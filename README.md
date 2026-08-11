@@ -7,18 +7,86 @@ James Laine-Wyllie
 A java based application for the Mable code submission.
 
 
-You are a developer for a company that runs a very simple banking service. Each
-day companies provide you with a CSV file with transfers they want to make
-between accounts for customers they are doing business with. Accounts are
-identified by a 16 digit number and money cannot be transferred from them if it
-will put the account balance below $0. Your job is to implement a simple system
-that can load account balances for a single company and then accept a day's
-transfers in a CSV file. An example customer balance file is provided as well
-as an example days transfers.
+## Overview
+
+A simple application to process transactions, calculating the balance of accounts as these have are applied.
+
+This solution views the problem as three distinct areas,
+
+- input
+- processing
+- output 
+
+Where the data in a pipeline with procssesing applied to it
+
+--- 
+# Getting Started 
+
+
+## Pre-requisites
 
 
 
-## Design 
+## Running
+
+--- 
+
+# Design 
+
+Overview
+
+When creating this solution I was thinking about and guided by:
+- Hexagonal architecture
+- SOLID principals
+- Strong testing
+
+Data Models
+
+
+
+Hexagonal Architecture 
+
+
+Use of Generics / transformers
+
+
+
+## Assumptions
+
+### Account Identifiers in Accounts are unique. No duplicates presented in examples 
+    - We could handle this and would have to make decisions about which account is valid
+    - Current behaviour: Map Transformer would fail, I haven't specified how to handle duplicate keys
+    - Failing as we don't expect duplicates seems resonable 
+    - Could create a merge funciton to handle this behaviour 
+    - Better question: What would be resonable behavour is we have two accounts with the same id
+    - further solution: validation at the read in point
+        - Discad duplicate
+        - Flag and surface
+        - Don't stop the procesing of valid accounts transactions 
+
+
+### Transactions are ordered
+
+    - There is no ordering information in the transactions CSV. I have assumed the order in the CSV is the order transactions
+    should be applied. 
+
+    Potential problem:
+    Transactions could fail as without clear ordering / or assumption that file order is correct, later transactions could fail.
+
+    Solutions:
+        - Timestamp information in the transactions data
+        - Order explicitly on any agreed upon field (Time ordering is clearest and most likely expected behaviour).
+
+
+## Processing Description
+
+
+## Callouts
+
+Usage of
+- Map to hold Accounts 
+- List to hold transactions
+- 
 
 ### Data Models
 
