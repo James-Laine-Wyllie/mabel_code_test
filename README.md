@@ -77,6 +77,17 @@ Use of Generics / transformers
         - Timestamp information in the transactions data
         - Order explicitly on any agreed upon field (Time ordering is clearest and most likely expected behaviour).
 
+## CSV Data to be run on
+
+That the only CSVs for this code submission will be the CSVs supplied in the test. 
+Have not created a way to pass in new CSV's.
+Focused on the processing of CSV data, transactions and updating balances and output rather than passing in
+CSVs.
+
+If we want to run against a different set of test data, explained below:
+
+Solution if we needed to be able to pass in different CSV's:
+  - Allow the passing in for CLI arguments that specify a path to both a balance and transactions file
 
 ## Processing Description
 
@@ -140,9 +151,6 @@ Simplification - No ordering of the data - assume the order in CSV is order of t
         - IE: it's end of day, we could do a "Smart ordering to make more transactions pass, etc"
 
 
-## Trade-offs / Considerations 
-
-
 
 
 ## Prerequisites
@@ -150,5 +158,12 @@ Simplification - No ordering of the data - assume the order in CSV is order of t
 ## Build & run
 
 ## Tests
+
+
+## Improvements / Future Extensibility
+    Improvements,
+        - Mark the failed transactions
+        - Ordering: By timestamp in reality -> no timestamp data here, assumed it's already ordered
+        - Set a non-void return, boolean, list of failures, or any other type
 
 

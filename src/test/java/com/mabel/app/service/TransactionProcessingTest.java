@@ -34,12 +34,12 @@ class TransactionProcessingTest {
     @InjectMocks
     TransactionProcessing subject;
 
+    // TODO - paramterize these tests to clean up the data
     @BeforeEach
     void setUp() {
 
         when(accountAndTransactionsLoader.loadAllAccounts()).thenReturn(ACCOUNTS);
         when(accountAndTransactionsLoader.loadAllTransactions()).thenReturn(TRANSACTIONS);
-
     }
 
     @Test

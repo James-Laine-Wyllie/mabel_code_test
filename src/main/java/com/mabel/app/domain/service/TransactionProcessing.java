@@ -29,32 +29,22 @@ public class TransactionProcessing {
         return accounts;
     }
 
-
-    // Improvements,
-    //      - Mark the failed transactions
-    //      - ordering: By timestamp in reality -> no timestamp data here, assumed it's already ordered
-    //      - Set a non-void return, boolean, list of failures, or any other type
     private void applyTransactions(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
 
         for(TransactionModel transaction : transactions) {
-            // look up the account in the accounts, using source
             AccountModel sourceAccount = accounts.get(transaction.getSourceAccountId());
             AccountModel targetAccount = accounts.get(transaction.getTargetAccountId());
 
-            // Fail fast, only check same account if preceding checks pass
             if (sourceAccount == null || targetAccount == null || (sourceAccount == targetAccount)) {
                 continue;
             }
 
-            // TODO - refactor post tests
             BigDecimal newBalance = sourceAccount.getBalance().subtract(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN);
-            // Assume transfer is positive, and the numbers in the balance sheet are, not necessarily the case
-            //      - Add negative check, convert to absolute (or on data read in), or call out assumption in README
+
             if( newBalance.compareTo(BigDecimal.ZERO) < 0) {
                 continue;
             }
 
-            // Deduct + Add : new amounts
             sourceAccount.setBalance(newBalance);
             targetAccount.setBalance(targetAccount.getBalance().add(transaction.getAmount()).setScale(2, RoundingMode.HALF_DOWN));
         }

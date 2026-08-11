@@ -34,6 +34,8 @@ class CsvAccountTransactionLoaderTest {
 
     private CsvAccountTransactionLoader subject;
 
+    // TODO - clean up the data and types in this class
+
     @BeforeEach
     void setUp() {
         subject = new CsvAccountTransactionLoader(csvReader, transformer, "transactions.csv", "accounts.csv");
