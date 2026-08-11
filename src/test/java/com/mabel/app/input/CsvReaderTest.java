@@ -20,12 +20,12 @@ class CsvReaderTest {
 
     @Test
     void parseMultipleLinesToObjects() throws IOException {
-        String csv = "1,Alice\n2,Bob\n3,Charlie";
+        String csv = "1,Mable\n2,Code\n3,Test";
         InputStream input = toStream(csv);
 
         List<String> results = subject.parse(input, fields -> fields[0] + ":" + fields[1]);
 
-        assertThat(results).containsExactly("1:Alice", "2:Bob", "3:Charlie");
+        assertThat(results).containsExactly("1:Mable", "2:Code", "3:Test");
 
     }
 

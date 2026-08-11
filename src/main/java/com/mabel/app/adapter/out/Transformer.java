@@ -7,7 +7,6 @@ import java.util.stream.Collectors;
 
 public class Transformer {
 
-    // Does converting to a List preserve order?
     public <R, T> List<T> transformDtoToDomainModel(List<R> source, Function<R, T> mapper) {
         return source.stream()
                 .map(mapper)
