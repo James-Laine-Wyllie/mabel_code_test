@@ -9,3 +9,6 @@ out/
 
 ## Build files
 target/
+
+## Generated output
+output/
