@@ -23,30 +23,25 @@ While creating this code submission I wanted to highlight principals such as:
 Additionally while there are many CSV libraries to read and manipulate data I opted to write the parsing manually to display the above principals.
 More in the trade-off's section below.
 
-
 ---
-# Getting Started
+
+## Getting Started
 
 This section assumes no knowledge of Java. This might be too verbose but given it's not a language used at Mable, have gone a bit overboard.
-## Prerequisites
 
+### Prerequisites
 
 This project is written in Java 25, so you'll need a couple of tools installed before you can build or run it.
 
-> Java 25+, A JDK (Java development kit version 25 or later)
-> 
->Maven : Built tool
+1. **Java Development Kit (JDK) 25** — this is what compiles and runs Java code.
+2. **Apache Maven** — this is the build tool that manages this project's dependencies and packages it into something runnable.
 
-Verify both are installed by opening a terminal (Command Prompt/PowerShell on Windows, Terminal on macOS/Linux) and running:
 
-`$java -version`
+see Appendix section for detailed instructions on how to install the above on a Mac.
 
-`$mvn -version``
-
-###  Compiling the Project
+### Compiling the Project
 
 From the project's root folder (the one containing pom.xml), run:
-
 
 `$mvn clean package`
 
@@ -59,7 +54,7 @@ On success, you'll find the built file at:
 
 > target/MabelCodeTest.jar
 
-A .jar file (Java ARchive) is Java's equivalent of a packaged, distributable program, similar in spirit to a .exe, except it runs on any machine with a JDK installed, regardless of operating system.
+A .jar file (Java Archive) is Java's equivalent of a packaged, distributable program, similar in spirit to a .exe, except it runs on any machine with a JDK installed, regardless of operating system.
 
 
 ### Running the Application
@@ -71,26 +66,63 @@ From the same project root folder, run:
 
 This executes the packaged program. It will read the bundled transaction and account data, process it, and print the results (or any errors encountered) to the terminal.
 
---- 
-
+---
 
 # Design 
 
-Overview
+### Overview
+
+This simple application reads in data, from CSV source, creates data models, apply transactions where the conditions
+are met (not reducing an account balance below $0) and then returning the updated state of accounts
 
 When creating this solution I was thinking about and guided by:
 - Hexagonal architecture
 - SOLID principals
-- Strong testing
+- Testing, both unit and integration
+-
 
-Data Models
+### Data Models
+
+The application has two sets of Data models, immutable records that are use for data transfer (dto - data transfer objects)
+and domain models. 
+
+By using DTOs we can decouple the reading in of data from the processing of transactions. 
+
+Some of the benefits include:
+
+- Decoupling our input layer from our internal processing: Changes can be made to the domain layer without affecting our input layer
+- Clear representation of what the data should look like as it enters our system / leaves our system
+- Separation of concerns, helps structure our application into clear layers and what the responsibility is of those layer
+  - An input layer only knows about a DTO, and it's responsibility is creating them
+- Records provide value equality checking without extended boilerplate (Java)
 
 
+### Hexagonal Architecture 
 
-Hexagonal Architecture 
+The core concept is to separate domain logic from non domain concerns, such as data input, HTTP calls, etc.
+By having a Core that defines the ports (interfaces) we can write many adapters that suit the requirements and switch them as needed.
+
+For our simple application we only need a CSV reader for data input, but if we ever needed a different source we can change the adapter
+without affecting our core / domain logic, important as we build more complicated applications.
+
+By using a hexagonal architecture we can get many benefits, these include but are not limited to:
 
 
-Use of Generics / transformers
+- **Swappable Adapters** — Input and output implementations are adapters. Not dependent on concrete implementations. 
+This allows us to write new adapters and swap what is being used without affecting domain logic.
+- **Testability** — Domain logic can be tested against fakes/mocks of its ports, with no filesystem, database, or 
+network involved. Clear unit tests that isolate logic easily.
+- **Clear boundaries** — Dependencies point inward: adapters depend on domain ports. This is enforced by package structure
+(`domain/` vs `adapter/`) and keeps the codebase resistant to accidental coupling as it grows. A clear pattern and signal to future developers.
+
+
+### Use of Generics / transformers
+
+I wanted to use generics to show the richness of a strongly typed system and how the type system can be leveraged
+to enforce constrains and create a clear contract while providing callers flexibility.
+
+This is shown in the Transformer class and the port: `AccountAndTransactionsLoader`
+
 
 
 
@@ -192,15 +224,6 @@ Simplification - No ordering of the data - assume the order in CSV is order of t
         - IE: it's end of day, we could do a "Smart ordering to make more transactions pass, etc"
 
 
-
-
-## Prerequisites
-
-## Build & run
-
-## Tests
-
-
 ## Improvements / Future Extensibility
 
 Processing returns failed transactions along with details of accounts
@@ -228,3 +251,75 @@ Validation layer
    - Don't read it in
    - Read it into a seperate map, conating errors / error object - can further process these
      - Fire events to an alerting system, etc
+
+
+
+# Appendix
+
+## Java 25 + Maven install guide
+
+
+You'll need two things installed on your machine:
+
+1. **Java Development Kit (JDK) 25** — this is what compiles and runs Java code.
+2. **Apache Maven** — this is the build tool that manages this project's dependencies and packages it into something runnable.
+
+### Installation (macOS)
+
+**1. Install a JDK 25**
+
+The easiest way on a Mac is via [Homebrew](https://brew.sh/) (a package manager for macOS). If you don't have Homebrew yet, install it first from that link, then run:
+
+```bash
+brew install openjdk@25
+```
+
+Alternatively, you can download an installer directly from one of these:
+- [Eclipse Temurin (Adoptium) — recommended, free & open source](https://adoptium.net/temurin/releases/?version=25)
+- [Oracle JDK 25](https://www.oracle.com/java/technologies/downloads/#java25)
+
+Verify it installed correctly:
+
+```bash
+java -version
+```
+
+You should see something mentioning `25` in the output.
+
+**2. Install Maven**
+
+Again, the simplest route is Homebrew:
+
+```bash
+brew install maven
+```
+
+Or follow the manual instructions here: [Maven Installation Guide](https://maven.apache.org/install.html)
+
+Verify it installed correctly:
+
+```bash
+mvn -version
+```
+
+This should print Maven's version info, and also confirm it's picking up Java 25.
+
+### Building the Project
+
+From the root of the project (the folder containing the `pom.xml` file), run:
+
+```bash
+mvn clean install
+```
+
+What this does:
+- `clean` — removes any old build output
+- `install` — compiles the code, runs tests, and packages it into a runnable file (usually a `.jar` in the `target/` folder)
+
+If this command finishes with `BUILD SUCCESS`, you're good to go.
+
+### Running the Project
+
+```bash
+java -jar target/MabelCodeTest.jar                                                                                                                                                            ✔ 
+```

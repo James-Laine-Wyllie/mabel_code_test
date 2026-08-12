@@ -51,13 +51,14 @@ public class TransactionProcessing {
     }
 
     public void basicLogging(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
-        System.out.println("----------");
         System.out.println("ACCOUNTS:");
         for (Map.Entry<String, AccountModel> entry : accounts.entrySet()) {
             System.out.println(entry.getKey() + " = " + entry.getValue().getBalance());
         }
         System.out.println("TRANSACTIONS:");
-        System.out.println(transactions.getFirst().getAmount());
+        for(TransactionModel transactionModel: transactions) {
+            System.out.println("sourceAccountID:" + transactionModel.getSourceAccountId() + ", targetAccountId: " + transactionModel.getTargetAccountId() + ", amount: " + transactionModel.getAmount());
+        }
         System.out.println("----------");
     }
 
