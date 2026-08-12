@@ -1,6 +1,5 @@
 package com.mabel.app.adapter.out.csv;
 
-import com.mabel.app.adapter.out.Transformer;
 import com.mabel.app.domain.models.AccountModel;
 import com.mabel.app.domain.models.TransactionModel;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,24 +28,18 @@ class CsvAccountTransactionLoaderTest {
 
     @Mock
     private CsvReader csvReader;
-    @Mock
-    private Transformer transformer;
 
     private CsvAccountTransactionLoader subject;
 
-    // TODO - clean up the data and types in this class
-
     @BeforeEach
     void setUp() {
-        subject = new CsvAccountTransactionLoader(csvReader, transformer, "transactions.csv", "accounts.csv");
+        subject = new CsvAccountTransactionLoader(csvReader, "transactions.csv", "accounts.csv");
     }
 
     @Test
     void shouldLoadALlTransactions() throws IOException {
         List<TransactionModel> expected = List.of(new TransactionModel("T1", "A1", new BigDecimal("100.00")));
-
-        when(csvReader.parse(any(), any())).thenReturn(Collections.singletonList(List.of(new TransactionDTO("T1", "A1", "100.00"))));
-        when(transformer.transformDtoToDomainModel(any(), any())).thenReturn(List.of(new TransactionModel("T1", "A1", new BigDecimal("100.00"))));
+        when(csvReader.parse(any(), any())).thenReturn((List.of(new TransactionDTO("T1", "A1", "100.00"))));
 
         List<TransactionModel> result = subject.loadAllTransactions();
 
@@ -55,10 +48,8 @@ class CsvAccountTransactionLoaderTest {
 
     @Test
     void loadAllTransactions__mapperBuildsModelCorrectly() throws IOException {
-
         ArgumentCaptor<Function<String[], TransactionDTO>> mapperCaptor = ArgumentCaptor.forClass(Function.class);
         when(csvReader.parse(any(), mapperCaptor.capture())).thenReturn(List.of());
-        when(transformer.transformDtoToDomainModel(any(), any())).thenReturn(List.of());
 
         subject.loadAllTransactions();
 
@@ -70,7 +61,6 @@ class CsvAccountTransactionLoaderTest {
 
     @Test
     void loadAllTransactions__wrapsIOException() throws IOException {
-
         when(csvReader.parse(any(), any())).thenThrow(new IOException("failure"));
 
         assertThatThrownBy(() -> subject.loadAllTransactions())
@@ -85,9 +75,7 @@ class CsvAccountTransactionLoaderTest {
     @Test
     void shouldLoadAllAccounts() throws IOException {
         Map<String, AccountModel> expected = Map.of("A1", new AccountModel("A1", new BigDecimal("500.00")));
-
         when(csvReader.parse(any(), any())).thenReturn(List.of(new AccountDTO("A1", "500.00")));
-        when(transformer.transformDtoToDomainModel(any(), any(), any())).thenReturn(Map.of("A1", new AccountModel("A1", new BigDecimal("500.00"))));
 
         Map<String, AccountModel> result = subject.loadAllAccounts();
 
@@ -98,12 +86,10 @@ class CsvAccountTransactionLoaderTest {
     void loadAllAccounts_mapperCorrectlyBuildsAccountDtoFromFields() throws IOException {
         ArgumentCaptor<Function<String[], AccountDTO>> mapperCaptor = ArgumentCaptor.forClass(Function.class);
         when(csvReader.parse(any(), mapperCaptor.capture())).thenReturn(List.of());
-        when(transformer.transformDtoToDomainModel(any(), any(), any())).thenReturn(Map.of());
 
         subject.loadAllAccounts();
 
         AccountDTO dto = mapperCaptor.getValue().apply(new String[]{"A1", "500.00"});
-
         assertThat(dto).isEqualTo(new AccountDTO("A1", "500.00"));
     }
 

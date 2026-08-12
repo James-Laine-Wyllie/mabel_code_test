@@ -18,16 +18,6 @@ public class TransactionModel {
         this.amount = amount;
     }
 
-    public static TransactionModel fromRecord(TransactionDTO record) {
-        BigDecimal amount = new BigDecimal(record.amount());
-        return new TransactionModel(
-                record.sourceAccountId(),
-                record.targetAccountId(),
-                amount
-        );
-    }
-
-
     public void setSourceAccountId(String targetAccountId) {
         this.targetAccountId = targetAccountId;
     }

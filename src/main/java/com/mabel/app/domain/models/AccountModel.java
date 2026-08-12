@@ -15,14 +15,6 @@ public class AccountModel {
         this.balance = balance;
     }
 
-    public static AccountModel fromRecord(AccountDTO record) {
-        BigDecimal balance = new BigDecimal(record.balance());
-        return new AccountModel(
-                record.accountId(),
-                balance
-        );
-    }
-
     public String getAccountID(){
         return this.accountID;
     }

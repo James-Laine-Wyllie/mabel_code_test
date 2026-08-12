@@ -1,7 +1,7 @@
 package com.mabel.app;
 
-import com.mabel.app.adapter.out.Transformer;
 import com.mabel.app.adapter.out.csv.AccountDTO;
+import com.mabel.app.adapter.out.csv.AccountDtoMapper;
 import com.mabel.app.adapter.out.csv.CsvAccountTransactionLoader;
 import com.mabel.app.adapter.out.csv.CsvReader;
 import com.mabel.app.domain.models.AccountModel;
@@ -14,6 +14,7 @@ import java.io.InputStream;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,13 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class TransactionProcessingIntegrationTest {
 
     private final CsvReader csvReader = new CsvReader();
-    private final Transformer transformer = new Transformer();
 
     @Test
     void processTransactions__producesExpectedOutput() throws IOException {
         AccountAndTransactionsLoader loader = new CsvAccountTransactionLoader(
                 csvReader,
-                transformer,
                 "/integration/mable_transactions.csv",
                 "/integration/mable_account_balances.csv"
         );
@@ -47,7 +46,8 @@ public class TransactionProcessingIntegrationTest {
                     new AccountDTO(fields[0], fields[1])
             );
 
-            return transformer.transformDtoToDomainModel(accountDTOList, AccountDTO::accountId, AccountModel::fromRecord);
+            return accountDTOList.stream()
+                    .collect(Collectors.toMap(AccountDTO::accountId, AccountDtoMapper::toDomainModel));
         }
     }
 }
