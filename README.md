@@ -13,21 +13,20 @@ A simple application to read in account and transaction information, apply trans
 This application is written in Java 25, below are instructions to run the application.
 
 I've solved this as a simple data pipeline:
-- Input (Accounts, Transactions) -> Process (Apply transactions) -> Output (log to standard output)
+- Input (Accounts, Transactions) -> Process (Apply transactions) -> Output (Write to file)
 
 While creating this code submission I wanted to highlight principals such as:
 - Hexagonal architecture
 - Solid principals 
-- Use of the type system and generics 
+- Strong testing: unit + integration testing
 
 Additionally while there are many CSV libraries to read and manipulate data I opted to write the parsing manually to display the above principals.
-More in the trade-off's section below.
 
 ---
 
 ## Getting Started
 
-This section assumes no knowledge of Java. This might be too verbose but given it's not a language used at Mable, have gone a bit overboard.
+This section assumes no knowledge of Java. This might be too verbose but given it's not a language used at Mable, have assumed no Java knowledge.
 
 ### Prerequisites
 
@@ -37,7 +36,7 @@ This project is written in Java 25, so you'll need a couple of tools installed b
 2. **Apache Maven** — this is the build tool that manages this project's dependencies and packages it into something runnable.
 
 
-see Appendix section for detailed instructions on how to install the above on a Mac.
+See Appendix section for detailed instructions on how to install the above on a Mac.
 
 ### Compiling the Project
 
@@ -79,7 +78,6 @@ When creating this solution I was thinking about and guided by:
 - Hexagonal architecture
 - SOLID principals
 - Testing, both unit and integration
--
 
 ### Data Models
 
@@ -96,6 +94,33 @@ Some of the benefits include:
   - An input layer only knows about a DTO, and it's responsibility is creating them
 - Records provide value equality checking without extended boilerplate (Java)
 
+```text
+AccountDto:
+- AccountId : String
+- Balance : BigDecimal
+```
+
+```text
+AccountModel:
+- AccountId : String
+- Balance : BigDecimal
+```
+
+```text
+TransactionsDto
+- AccountIdSource : String
+- AccountIdTarget : String
+- Amount:           BigDecimal
+```
+
+```text
+TransactionsModel
+- AccountIdSource : String
+- AccountIdTarget : String
+- Amount:           BigDecimal
+```
+
+Note: BigDecimal is a Java type for currency, doesn't have floating point arithmetic issues if using String constructor
 
 ### Hexagonal Architecture 
 
@@ -116,143 +141,95 @@ network involved. Clear unit tests that isolate logic easily.
 (`domain/` vs `adapter/`) and keeps the codebase resistant to accidental coupling as it grows. A clear pattern and signal to future developers.
 
 
-### Use of Generics / transformers
+## BigDecimal 
 
-I wanted to use generics to show the richness of a strongly typed system and how the type system can be leveraged
-to enforce constrains and create a clear contract while providing callers flexibility.
+Using this type to represent amounts / balances as it does not suffer from floating point arithmetic errors, 
+as long as the values are instantiated via the String constructor.
 
-This is shown in the Transformer class and the port: `AccountAndTransactionsLoader`
+---
+ 
+# Assumptions
 
+### Account Identifiers in Accounts are unique. No duplicates presented in examples
 
+Outcome of this assumption:
+I haven't included a validation layer when reading in the data.
+I haven't defined how the collecting objects into a Map will handle duplicates - current behaviour is to throw an
+exception and the processing fails. 
 
-
-## Assumptions
-
-### Account Identifiers in Accounts are unique. No duplicates presented in examples 
-    - We could handle this and would have to make decisions about which account is valid
-    - Current behaviour: Map Transformer would fail, I haven't specified how to handle duplicate keys
-    - Failing as we don't expect duplicates seems resonable 
-    - Could create a merge funciton to handle this behaviour 
-    - Better question: What would be resonable behavour is we have two accounts with the same id
-    - further solution: validation at the read in point
-        - Discad duplicate
-        - Flag and surface
-        - Don't stop the procesing of valid accounts transactions 
-
+If we needed to solve this problem:
+1. Have a validation layer when the data is being read in
+2. Define a merge function when adding Accounts to the Map so the behaviour is handled rather than an error occuring
 
 ### Transactions are ordered
 
-    - There is no ordering information in the transactions CSV. I have assumed the order in the CSV is the order transactions
-    should be applied. 
 
-    Potential problem:
-    Transactions could fail as without clear ordering / or assumption that file order is correct, later transactions could fail.
+Outcome of this assumption: Transactions will be applied in the order they occur in the file.
+This seems reasonable seeing as there's no other information
 
-    Solutions:
-        - Timestamp information in the transactions data
-        - Order explicitly on any agreed upon field (Time ordering is clearest and most likely expected behaviour).
+Potential problem: If this is not the actual order of transactions, later transactions in the file could fail
+if earlier ones have caused the balance to be too low. 
+
+If we needed to solve this problem:
+1. Transaction data could be enhanced with timestamp information
+2. Order on timestamp (or any agreed upon field / order)
+
+### Transaction amounts are all positive - more generally the input data is not malformed
+
+We can solve this problem with a validation layer.
 
 ## CSV Data to be run on
 
-That the only CSVs for this code submission will be the CSVs supplied in the test. 
-Have not created a way to pass in new CSV's.
-Focused on the processing of CSV data, transactions and updating balances and output rather than passing in
-CSVs.
+I've assumed that the only CSV's this application will be run on are the ones provided.
 
-If we want to run against a different set of test data, explained below:
+Problem:
+The actual test cases are run on a different set of inputs.
 
-Solution if we needed to be able to pass in different CSV's:
-  - Allow the passing in for CLI arguments that specify a path to both a balance and transactions file
+Solution
 
-
-## Callouts
-
-Usage of
-- Map to hold Accounts 
-- List to hold transactions
-- 
-
-### Data Models
-
-Account:
-    - AccountId : String
-    - Balance : BigDecimal 
+1. Replace the files under src/resources with the actual test files 
+   a. Either replace the resource files and main
+2. Recompile the Jar: $mvn clean package
+3. run the program: $java -jar target/MabelCodeTest.jar                                                                                                                                         ✔
 
 
-Note: BigDecimal is a Java type for currency, aware floating point arithmetic
+# Improvements / Future Extensibility
 
-Transactions
-    - AccountIdSource : String
-    - AccountIdTarget : String
-    - Amount:           BigDecimal
+## Processing returns failed transactions along with details of accounts
 
+Instead of just skipping transactions that fail for any reason, return an error signal. 
+This could either be a:
+  - List of the transactions that failed
+  - Creating a Error object that includes transaction details and error details, returning a list of these
+With the failure details these could be further processed
+  - alerting
+  - reprocessing with a back off strategy
 
-### Input 
-
-CSV file
-
-CSV reader - read into Account objects, hold in memory
-
-Why are there DTO and a Domain Model
-
- - Seperation of concerns, 
- - For this where it's very simple, it's massive overkill
- - In reality - the model to read in is decoupled from what is being manipulated
-   - CSV can change with less impact
-   
-
-Why do the DTO just use strings and not say BigDecimal 
-  - Seperation of Concerns 
-  - CSV reader isn't responsible for converting types and any issues that could arise
-
-Isolate the input from the processing
-
-### Processing
-
-Output
-
-Simple log output
-Could do a CSV write, not really necessary
-
-
-Everything is in Memory, simple - no need for DB / long standing
-Simple / small input, can do everything in memory at once -
-
-Simplification - No ordering of the data - assume the order in CSV is order of transactions
-    - Real life / further these could be timestampted and ordered on time 
-    - If a transaction fails dues to ordering (account balance being below zero, we let it fail, rather than doing anything for the customer)
-        - IE: it's end of day, we could do a "Smart ordering to make more transactions pass, etc"
-
-
-## Improvements / Future Extensibility
-
-Processing returns failed transactions along with details of accounts
-
-    - Mark the failed transactions
-    - Store them in a Data stucture
-    - modify our return type to include erros, ie: <Success, Errors>
-    - Further error processing -> notifcations, alerting, to be reprossed at a later time
-        - ie a low bank balance, transaction could be retried on exponetial back off
-        - failed transaction, notify the user
-
-
-Transactions - adding timestamps to them
+## Transactions - adding timestamps to them
 
 The data could be uplifted to include timestamps
+Allow for a clear, easy way to order transactions
 
-Allows for ordering of transactions by time and a clear way to order them
-If not all transactions could be processed due to low balance, we know which should process first
+## Validation layer
 
+Adding a validation layer on inputs protects against malformed data and allows us to enforce our assumptions
+(unique account Id's, amounts always being positive, etc). 
 
-Validation layer
- - AccountIds are all 16 digits
- - Transactions have two 16 digit numbers, and are not the same, all amounts are positive
- - When failing validation either :
-   - Don't read it in
-   - Read it into a seperate map, conating errors / error object - can further process these
-     - Fire events to an alerting system, etc
+By validating the data at input, we then don't have to defensively program as much.
+1. We wouldn't need to explictly handle the case of non unique keys when building the Account Map.
+2. Checking if Data is malformed in the processing layer (or outside the validation layer)
+3. Account for negative values in the processing logic - can simplfy the core logic (without making an assumption)
 
+## Converting back to DTOs before writing
 
+This would better follow the pattern established when reading in the data and gets the benefits of DTOs above.
+However for this application thought that it was overkill and the principal had already been demonstrated in the read direction
+
+In a real application, converting back to a DTO before writing would be appropriate, simply a shortcut here.
+
+DTO -> Domain Model -> Processing -> Domain Model -> DTO
+
+---
 
 # Appendix
 
