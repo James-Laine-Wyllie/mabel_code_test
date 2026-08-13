@@ -64,6 +64,7 @@ From the same project root folder, run:
 `$java -jar target/MabelCodeTest.jar`
 
 This executes the packaged program. It will read the bundled transaction and account data, process it, and print the results (or any errors encountered) to the terminal.
+Along with a file of updated account status under `/output`.
 
 ---
 
@@ -72,7 +73,7 @@ This executes the packaged program. It will read the bundled transaction and acc
 ### Overview
 
 This simple application reads in data, from CSV source, creates data models, apply transactions where the conditions
-are met (not reducing an account balance below $0) and then returning the updated state of accounts
+are met (not reducing an account balance below $0) and then outputs the updated state of accounts in a file `/output/accounts_post_processing.csv`
 
 When creating this solution I was thinking about and guided by:
 - Hexagonal architecture
@@ -177,8 +178,14 @@ If we needed to solve this problem:
 ### Transaction amounts are all positive - more generally the input data is not malformed
 
 We can solve this problem with a validation layer.
+We can then define how our application will behave when there is bad input data
+  - Continue processing and ignoring malformed input rows
+  - Stopping processing and requiring data to be cleaned up
+  - Alerting on bad input data
 
-## CSV Data to be run on
+This allows us to be less defensive in other sections of code.
+
+### CSV Data to be run on
 
 I've assumed that the only CSV's this application will be run on are the ones provided.
 
@@ -187,11 +194,13 @@ The actual test cases are run on a different set of inputs.
 
 Solution
 
-1. Replace the files under src/resources with the actual test files 
-   a. Either replace the resource files and main
+1. Replace the files under src/resources with the actual test files, either:
+   - replace the resource files and use the same names: `mable_transactions.csv`, `mable_account_balance.csv`
+   - add the new files under src/main/resources, change the resourcePath variables in the `CsvAccountTransactionLoader` to match the new file names
 2. Recompile the Jar: $mvn clean package
-3. run the program: $java -jar target/MabelCodeTest.jar                                                                                                                                         ✔
+3. run the program: $java -jar target/MabelCodeTest.jar
 
+---
 
 # Improvements / Future Extensibility
 
@@ -207,23 +216,26 @@ With the failure details these could be further processed
 
 ## Transactions - adding timestamps to them
 
-The data could be uplifted to include timestamps
-Allow for a clear, easy way to order transactions
+The data could be uplifted to include timestamps. Allowing for a clear, easy way to order transactions.
+This would be less fragile than the implicit ordering in the transactions file.
 
 ## Validation layer
 
 Adding a validation layer on inputs protects against malformed data and allows us to enforce our assumptions
 (unique account Id's, amounts always being positive, etc). 
 
-By validating the data at input, we then don't have to defensively program as much.
-1. We wouldn't need to explictly handle the case of non unique keys when building the Account Map.
-2. Checking if Data is malformed in the processing layer (or outside the validation layer)
-3. Account for negative values in the processing logic - can simplfy the core logic (without making an assumption)
+By validating the data at input, we then don't have to defensively program as much. 
+
+We wouldn't need to:
+
+1. Explicitly handle the case of non unique keys when building the Account Map.
+2. Check if Data is malformed in the processing layer (or outside the validation layer)
+3. Account for negative values in the processing logic - can simply the core logic (without making an assumption)
 
 ## Converting back to DTOs before writing
 
 This would better follow the pattern established when reading in the data and gets the benefits of DTOs above.
-However for this application thought that it was overkill and the principal had already been demonstrated in the read direction
+However for this application I thought that it was overkill and the principal had already been demonstrated in the read direction.
 
 In a real application, converting back to a DTO before writing would be appropriate, simply a shortcut here.
 
