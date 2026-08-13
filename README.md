@@ -147,6 +147,18 @@ network involved. Clear unit tests that isolate logic easily.
 Using this type to represent amounts / balances as it does not suffer from floating point arithmetic errors, 
 as long as the values are instantiated via the String constructor.
 
+## Error handling
+
+This application has minimal to no error handling and was an intentional choice. Given the assumption below about
+correctness of input data, there is no validation layer. This is an area where error handling and choice about how to handle erros with input
+data could be meaningful. 
+
+I have some error checking around I/O, both the reading and writing wrap their checked exceptions into unchecked exceptions and will stop
+the application if they occur, this was an intentional choice. If an I/O error occurs, the application can be rerun.
+
+I prefer not to use error handling as control flow, if errors were to occur in the processing I would mark the failed transactions and continue processing
+valid transactions, more details in the assumptions and extensibility sections below.
+
 ---
  
 # Assumptions
