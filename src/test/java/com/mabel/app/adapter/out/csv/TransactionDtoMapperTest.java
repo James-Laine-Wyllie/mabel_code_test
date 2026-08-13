@@ -11,7 +11,7 @@ class TransactionDtoMapperTest {
 
     @Test
     void mapsTransactionDtoFieldsToDomainModel() {
-        TransactionDTO dto = new TransactionDTO("A", "B", "99.99");
+        TransactionDto dto = new TransactionDto("A", "B", "99.99");
 
         TransactionModel result = TransactionDtoMapper.toDomainModel(dto);
 

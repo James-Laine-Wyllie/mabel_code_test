@@ -1,7 +1,5 @@
 package com.mabel.app.domain.models;
 
-import com.mabel.app.adapter.out.csv.TransactionDTO;
-
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -64,5 +62,9 @@ public class TransactionModel {
         return Objects.hash(sourceAccountId, targetAccountId, amountKey);
     }
 
+    @Override
+    public String toString() {
+        return "TransactionModel{sourceAccountId='" + sourceAccountId + "', targetAccountId=" +targetAccountId + "', amount=" + amount + "}";
+    }
 
 }

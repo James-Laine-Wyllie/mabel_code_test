@@ -13,7 +13,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.math.BigDecimal;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -39,7 +38,7 @@ class CsvAccountTransactionLoaderTest {
     @Test
     void shouldLoadALlTransactions() throws IOException {
         List<TransactionModel> expected = List.of(new TransactionModel("T1", "A1", new BigDecimal("100.00")));
-        when(csvReader.parse(any(), any())).thenReturn((List.of(new TransactionDTO("T1", "A1", "100.00"))));
+        when(csvReader.parse(any(), any())).thenReturn((List.of(new TransactionDto("T1", "A1", "100.00"))));
 
         List<TransactionModel> result = subject.loadAllTransactions();
 
@@ -48,14 +47,14 @@ class CsvAccountTransactionLoaderTest {
 
     @Test
     void loadAllTransactions__mapperBuildsModelCorrectly() throws IOException {
-        ArgumentCaptor<Function<String[], TransactionDTO>> mapperCaptor = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Function<String[], TransactionDto>> mapperCaptor = ArgumentCaptor.forClass(Function.class);
         when(csvReader.parse(any(), mapperCaptor.capture())).thenReturn(List.of());
 
         subject.loadAllTransactions();
 
-        TransactionDTO dto = mapperCaptor.getValue().apply(new String[]{"T1", "A1", "100.00"});
+        TransactionDto dto = mapperCaptor.getValue().apply(new String[]{"T1", "A1", "100.00"});
 
-        assertThat(dto).isEqualTo(new TransactionDTO("T1", "A1", "100.00"));
+        assertThat(dto).isEqualTo(new TransactionDto("T1", "A1", "100.00"));
     }
 
 
@@ -75,7 +74,7 @@ class CsvAccountTransactionLoaderTest {
     @Test
     void shouldLoadAllAccounts() throws IOException {
         Map<String, AccountModel> expected = Map.of("A1", new AccountModel("A1", new BigDecimal("500.00")));
-        when(csvReader.parse(any(), any())).thenReturn(List.of(new AccountDTO("A1", "500.00")));
+        when(csvReader.parse(any(), any())).thenReturn(List.of(new AccountDto("A1", "500.00")));
 
         Map<String, AccountModel> result = subject.loadAllAccounts();
 
@@ -84,13 +83,13 @@ class CsvAccountTransactionLoaderTest {
 
     @Test
     void loadAllAccounts_mapperCorrectlyBuildsAccountDtoFromFields() throws IOException {
-        ArgumentCaptor<Function<String[], AccountDTO>> mapperCaptor = ArgumentCaptor.forClass(Function.class);
+        ArgumentCaptor<Function<String[], AccountDto>> mapperCaptor = ArgumentCaptor.forClass(Function.class);
         when(csvReader.parse(any(), mapperCaptor.capture())).thenReturn(List.of());
 
         subject.loadAllAccounts();
 
-        AccountDTO dto = mapperCaptor.getValue().apply(new String[]{"A1", "500.00"});
-        assertThat(dto).isEqualTo(new AccountDTO("A1", "500.00"));
+        AccountDto dto = mapperCaptor.getValue().apply(new String[]{"A1", "500.00"});
+        assertThat(dto).isEqualTo(new AccountDto("A1", "500.00"));
     }
 
     @Test

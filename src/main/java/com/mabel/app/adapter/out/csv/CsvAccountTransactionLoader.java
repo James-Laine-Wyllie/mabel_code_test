@@ -27,8 +27,8 @@ public class CsvAccountTransactionLoader implements AccountAndTransactionsLoader
     public List<TransactionModel> loadAllTransactions() {
         try(InputStream input = getClass().getResourceAsStream(resourcePathTransactions)) {
 
-            List<TransactionDTO> dtos = csvReader.parse(input,
-                    fields -> new TransactionDTO(fields[0], fields[1], fields[2]));
+            List<TransactionDto> dtos = csvReader.parse(input,
+                    fields -> new TransactionDto(fields[0], fields[1], fields[2]));
 
             return dtos.stream()
                     .map(TransactionDtoMapper::toDomainModel)
@@ -43,10 +43,10 @@ public class CsvAccountTransactionLoader implements AccountAndTransactionsLoader
     public Map<String, AccountModel> loadAllAccounts() {
         try(InputStream input = getClass().getResourceAsStream(resourcePathAccounts)) {
 
-            List<AccountDTO> dtos = csvReader.parse(input,
-                    fields -> new AccountDTO(fields[0], fields[1]));
+            List<AccountDto> dtos = csvReader.parse(input,
+                    fields -> new AccountDto(fields[0], fields[1]));
             return dtos.stream()
-                    .collect(Collectors.toMap(AccountDTO::accountId, AccountDtoMapper::toDomainModel));
+                    .collect(Collectors.toMap(AccountDto::accountId, AccountDtoMapper::toDomainModel));
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to read accounts from: " + resourcePathAccounts, e);
         }

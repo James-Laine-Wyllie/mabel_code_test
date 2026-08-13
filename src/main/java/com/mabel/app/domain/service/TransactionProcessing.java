@@ -23,9 +23,9 @@ public class TransactionProcessing {
         Map<String, AccountModel> accounts = accountAndTransactionsLoader.loadAllAccounts();
         List<TransactionModel> transactions = accountAndTransactionsLoader.loadAllTransactions();
 
-        basicLogging(accounts, transactions);
+        basicLogging(accounts);
         applyTransactions(accounts, transactions);
-        basicLogging(accounts, transactions);
+        basicLogging(accounts);
         return accounts;
     }
 
@@ -50,14 +50,10 @@ public class TransactionProcessing {
         }
     }
 
-    public void basicLogging(Map<String, AccountModel> accounts, List<TransactionModel> transactions) {
+    public void basicLogging(Map<String, AccountModel> accounts) {
         System.out.println("ACCOUNTS:");
         for (Map.Entry<String, AccountModel> entry : accounts.entrySet()) {
             System.out.println(entry.getKey() + " = " + entry.getValue().getBalance());
-        }
-        System.out.println("TRANSACTIONS:");
-        for(TransactionModel transactionModel: transactions) {
-            System.out.println("sourceAccountID:" + transactionModel.getSourceAccountId() + ", targetAccountId: " + transactionModel.getTargetAccountId() + ", amount: " + transactionModel.getAmount());
         }
         System.out.println("----------");
     }

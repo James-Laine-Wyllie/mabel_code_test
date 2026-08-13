@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 
 public class AccountDtoMapper {
 
-    public static AccountModel toDomainModel(AccountDTO record) {
+    public static AccountModel toDomainModel(AccountDto record) {
         BigDecimal balance = new BigDecimal(record.balance());
         return new AccountModel(
                 record.accountId(),

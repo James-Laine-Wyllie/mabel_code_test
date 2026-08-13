@@ -11,7 +11,7 @@ class AccountDtoMapperTest {
 
     @Test
     void mapsAccountDtoFieldsToDomainModel() {
-        AccountDTO dto = new AccountDTO("A", "150.75");
+        AccountDto dto = new AccountDto("A", "150.75");
 
         AccountModel result = AccountDtoMapper.toDomainModel(dto);
 

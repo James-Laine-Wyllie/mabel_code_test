@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 
 public class TransactionDtoMapper {
 
-    public static TransactionModel toDomainModel(TransactionDTO record) {
+    public static TransactionModel toDomainModel(TransactionDto record) {
         BigDecimal amount = new BigDecimal(record.amount());
         return new TransactionModel(
                 record.sourceAccountId(),

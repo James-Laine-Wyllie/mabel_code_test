@@ -34,7 +34,6 @@ class TransactionProcessingTest {
     @InjectMocks
     TransactionProcessing subject;
 
-    // TODO - paramterize these tests to clean up the data
     @BeforeEach
     void setUp() {
 

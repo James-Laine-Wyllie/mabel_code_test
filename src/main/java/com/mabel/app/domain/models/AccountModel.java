@@ -1,7 +1,5 @@
 package com.mabel.app.domain.models;
 
-import com.mabel.app.adapter.out.csv.AccountDTO;
-
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -46,5 +44,10 @@ public class AccountModel {
         // Strip trailing zeros so different scales produce the same hash code
         Object balanceKey = (balance == null) ? null : balance.stripTrailingZeros();
         return Objects.hash(accountID, balanceKey);
+    }
+
+    @Override
+    public String toString() {
+        return "AccountModel{accountID='" + accountID + "', balance=" + balance + "}";
     }
 }
