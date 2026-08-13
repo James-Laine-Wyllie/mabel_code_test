@@ -25,45 +25,38 @@ public class TransactionProcessingIntegrationTest {
 
     @Test
     void whenAllTransactionsSucceed__producesExpectedOutput() throws IOException {
-        AccountAndTransactionsLoader loader = new CsvAccountTransactionLoader(
-                csvReader,
+        assertProcessingResult(
                 "/integration/mable_transactions.csv",
-                "/integration/mable_account_balances.csv"
+                "/integration/expected_account_state.csv"
         );
-        TransactionProcessing processor = new TransactionProcessing(loader);
-        Map<String, AccountModel> expectedAccounts = readExpectedAccounts("/integration/expected_account_state.csv");
-
-        Map<String, AccountModel> results = processor.process();
-
-        assertEquals(expectedAccounts, results);
-
     }
 
     @Test
     void whenSomeTransactionFail__producesExpectedOutput() throws IOException {
-        AccountAndTransactionsLoader loader = new CsvAccountTransactionLoader(
-                csvReader,
+        assertProcessingResult(
                 "/integration/mable_transactions_some_failures.csv",
-                "/integration/mable_account_balances.csv"
+                "/integration/expected_account_state_some_failures.csv"
         );
-        TransactionProcessing processor = new TransactionProcessing(loader);
-        Map<String, AccountModel> expectedAccounts = readExpectedAccounts("/integration/expected_account_state_some_failures.csv");
-
-        Map<String, AccountModel> results = processor.process();
-
-        assertEquals(expectedAccounts, results);
     }
 
     @Test
     void whenAllTransactionsFail__thenAccountsAreNotChanged() throws IOException {
-        AccountAndTransactionsLoader loader = new CsvAccountTransactionLoader(
-                csvReader,
+        assertProcessingResult(
                 "/integration/mable_transactions_all_failures.csv",
                 "/integration/mable_account_balances.csv"
         );
-        TransactionProcessing processor = new TransactionProcessing(loader);
-        Map<String, AccountModel> expectedAccounts = readExpectedAccounts("/integration/mable_account_balances.csv");
+    }
 
+
+    private void assertProcessingResult(String transactionsResource, String expectedAccountsResource) throws IOException {
+        AccountAndTransactionsLoader loader = new CsvAccountTransactionLoader(
+                csvReader,
+                transactionsResource,
+                "/integration/mable_account_balances.csv"
+        );
+        TransactionProcessing processor = new TransactionProcessing(loader);
+
+        Map<String, AccountModel> expectedAccounts = readExpectedAccounts(expectedAccountsResource);
         Map<String, AccountModel> results = processor.process();
 
         assertEquals(expectedAccounts, results);
